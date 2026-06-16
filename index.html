@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeY - NextGen Cyberpunk Creator Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #1a0b2e 0%, #0a0512 100%);
+        }
+        .cyber-font { font-family: 'Rajdhani', sans-serif; }
+        
+        /* Glassmorphism Premium Styles */
+        .glass-panel {
+            background: rgba(15, 10, 25, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .glass-input {
+            background: rgba(25, 15, 40, 0.5);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .glass-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+            outline: none;
+        }
+
+        /* Neon Glow Effects */
+        .glow-purple { box-shadow: 0 0 20px rgba(168, 85, 247, 0.4); }
+        .glow-blue { box-shadow: 0 0 20px rgba(59, 130, 246, 0.4); }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0512; }
+        ::-webkit-scrollbar-thumb { background: #a855f7; border-radius: 3px; }
+    </style>
+</head>
+<body class="text-gray-200 min-h-screen overflow-x-hidden">
+
+    <div id="authModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80 backdrop-blur-md">
+        <div class="glass-panel w-full max-w-md p-8 rounded-2xl border-purple-500/40 glow-purple mx-4 animate-fade-in">
+            <div class="text-center mb-8">
+                <h1 class="cyber-font text-5xl font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">VibeY</h1>
+                <p class="text-xs text-purple-300 tracking-widest uppercase mt-1">Next-Gen Creator Economy</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs text-gray-400 uppercase tracking-wider">Email Address</label>
+                    <input type="email" id="authEmail" class="glass-input w-full px-4 py-3 rounded-xl mt-1" placeholder="cyberpunk@vibey.io" value="creator@vibey.io">
+                </div>
+                <div>
+                    <label class="text-xs text-gray-400 uppercase tracking-wider">Password</label>
+                    <input type="password" id="authPassword" class="glass-input w-full px-4 py-3 rounded-xl mt-1" placeholder="••••••••" value="12345678">
+                </div>
+
+                <div class="p-4 bg-purple-950/40 border border-purple-500/20 rounded-xl mt-2">
+                    <p class="text-xs text-purple-300 mb-2 font-semibold">⚡ ANTI-SYBIL SECURITY VERIFICATION</p>
+                    <div class="flex items-center space-x-3">
+                        <input type="checkbox" id="captchaCheck" class="w-5 h-5 rounded border-purple-500 text-purple-600 focus:ring-purple-500 bg-black/50">
+                        <label for="captchaCheck" class="text-sm text-gray-300">I am a human operator (Limit 1 account/device)</label>
+                    </div>
+                </div>
+
+                <button onclick="handleLogin()" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-bold py-3 px-4 rounded-xl transition duration-300 transform hover:scale-[1.02] cyber-font tracking-wide text-lg mt-4 shadow-lg glow-blue">
+                    ENTER THE METAVERSE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="appContainer" class="opacity-30 blur-sm pointer-events-none transition-all duration-700">
+        
+        <header class="glass-panel sticky top-0 z-40 border-b border-purple-500/20 px-4 lg:px-8 py-4">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <div class="flex items-center space-x-8">
+                    <span class="cyber-font text-3xl font-extrabold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400 cursor-pointer">VibeY</span>
+                    <nav class="hidden md:flex space-x-1 bg-black/40 p-1 rounded-xl border border-purple-500/10">
+                        <button onclick="switchFeed('global')" id="btnFeedGlobal" class="px-4 py-2 rounded-lg text-sm font-medium bg-purple-600 text-white transition-all">Global Feed</button>
+                        <button onclick="switchFeed('following')" id="btnFeedFollowing" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white transition-all">Following Feed</button>
+                    </nav>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <div id="walletWidget" onclick="connectWallet()" class="flex items-center space-x-2 bg-gradient-to-r from-blue-950/80 to-purple-950/80 border border-blue-500/40 px-3 py-1.5 rounded-xl cursor-pointer hover:border-blue-400 transition group">
+                        <i data-lucide="wallet" class="w-4 h-4 text-blue-400 group-hover:animate-pulse"></i>
+                        <div class="text-right">
+                            <p class="text-[10px] text-gray-400 uppercase leading-none">Hybrid Wallet</p>
+                            <p id="walletBalance" class="text-xs font-bold text-blue-400 leading-tight">Click to Connect</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-purple-950/60 border border-purple-500/30 px-3 py-1.5 rounded-xl flex items-center space-x-2">
+                        <i data-lucide="zap" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                        <div>
+                            <p class="text-[10px] text-gray-400 uppercase leading-none">Like Points</p>
+                            <p id="likePointsDisplay" class="text-xs font-bold text-yellow-400">100 LP</p>
+                        </div>
+                    </div>
+
+                    <div class="relative cursor-pointer p-2 bg-purple-950/40 border border-purple-500/20 rounded-xl hover:bg-purple-900/30 transition" onclick="toggleNotifications()">
+                        <i data-lucide="bell" class="w-5 h-5 text-purple-400"></i>
+                        <span id="notifBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full animate-bounce">3</span>
+                        
+                        <div id="notifDropdown" class="hidden absolute right-0 mt-3 w-80 glass-panel rounded-xl p-4 border-purple-500/30 z-50 text-sm">
+                            <h4 class="font-bold border-b border-purple-500/20 pb-2 mb-2 text-purple-400 flex justify-between items-center">
+                                <span>Realtime Updates</span>
+                                <span class="text-xs text-gray-400 font-normal cursor-pointer hover:text-white" onclick="clearNotif(event)">Clear all</span>
+                            </h4>
+                            <div class="space-y-3 max-h-60 overflow-y-auto" id="notifList">
+                                <div class="flex items-start space-x-2 border-b border-white/5 pb-2">
+                                    <div class="w-2 h-2 rounded-full bg-blue-400 mt-1.5 shrink-0"></div>
+                                    <p class="text-xs"><b class="text-white">CyberSamurai</b> unlocked your premium video! <span class="text-green-400 font-mono">+12.50 USD</span></p>
+                                </div>
+                                <div class="flex items-start space-x-2 border-b border-white/5 pb-2">
+                                    <div class="w-2 h-2 rounded-full bg-purple-400 mt-1.5 shrink-0"></div>
+                                    <p class="text-xs"><b class="text-white">NeonQueen</b> started following your profile.</p>
+                                </div>
+                                <div class="flex items-start space-x-2">
+                                    <div class="w-2 h-2 rounded-full bg-yellow-400 mt-1.5 shrink-0"></div>
+                                    <p class="text-xs"><b class="text-white">System:</b> Referral reward applied! <span class="text-yellow-400">+15 LP</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="toggleDashboard()" class="bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-xl text-sm font-semibold cyber-font transition tracking-wider flex items-center space-x-2">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                        <span>CREATOR HUB</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-4 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <aside class="lg:col-span-3 hidden lg:block space-y-4">
+                <div class="glass-panel rounded-2xl p-4">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-purple-500 to-blue-500 p-0.5 glow-blue">
+                            <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150" class="w-full h-full object-cover rounded-full">
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-white text-sm">Alex_VibeX</h3>
+                            <p class="text-xs text-purple-400">@alex_cyber</p>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <button class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl bg-purple-950/40 border border-purple-500/20 text-white font-medium text-sm">
+                            <i data-lucide="home" class="w-4 h-4 text-purple-400"></i><span>Home Feed</span>
+                        </button>
+                        <button onclick="toggleDashboard()" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 text-sm transition">
+                            <i data-lucide="pie-chart" class="w-4 h-4"></i><span>Creator Analytics</span>
+                        </button>
+                        <button onclick="toggleModeration()" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 text-sm transition">
+                            <i data-lucide="shield-alert" class="w-4 h-4"></i><span>Admin Moderation</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-4 border-blue-500/30">
+                    <h4 class="cyber-font font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400 flex items-center space-x-2">
+                        <i data-lucide="gift" class="w-4 h-4 text-blue-400"></i>
+                        <span>REFERRAL PROGRAM</span>
+                    </h4>
+                    <p class="text-xs text-gray-400 mt-1">Get 15 Like Points for every cyber-citizen you invite!</p>
+                    <div class="mt-3 flex items-center space-x-2 bg-black/40 p-2 rounded-xl border border-blue-500/20">
+                        <input type="text" readonly value="VIBEY-ALEX-99X" class="bg-transparent text-xs text-blue-400 font-mono focus:outline-none w-full">
+                        <button onclick="copyReferral()" class="bg-blue-600/40 hover:bg-blue-600 p-1.5 rounded-lg transition text-xs">Copy</button>
+                    </div>
+                </div>
+            </aside>
+
+            <section class="lg:col-span-6 space-y-6">
+                <div id="feedContainer" class="space-y-6">
+                    </div>
+
+                <div id="skeletonLoader" class="hidden space-y-6">
+                    <div class="glass-panel rounded-2xl p-6 space-y-4 animate-pulse">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-purple-900/40 rounded-full"></div>
+                            <div class="space-y-2">
+                                <div class="h-3 bg-purple-900/40 rounded w-24"></div>
+                                <div class="h-2 bg-purple-900/40 rounded w-16"></div>
+                            </div>
+                        </div>
+                        <div class="h-48 bg-purple-900/20 rounded-xl border border-purple-500/10"></div>
+                    </div>
+                </div>
+                
+                <div id="infiniteScrollTrigger" class="h-10 w-full"></div>
+            </section>
+
+            <aside class="lg:col-span-3 hidden lg:block space-y-4">
+                <div class="glass-panel rounded-2xl p-4">
+                    <h3 class="cyber-font font-bold text-lg text-white mb-4 tracking-wider">TOP PROTOCOL CREATORS</h3>
+                    <div class="space-y-4" id="creatorsList">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100" class="w-8 h-8 object-cover rounded-full">
+                                <div>
+                                    <p class="text-xs font-bold text-white">NeonQueen</p>
+                                    <p class="text-[10px] text-gray-400">45.2k followers</p>
+                                </div>
+                            </div>
+                            <button id="followBtn-1" onclick="toggleFollow(1)" class="border border-purple-500 hover:bg-purple-500 text-purple-400 hover:text-white px-3 py-1 rounded-lg text-xs font-bold transition">Follow</button>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" class="w-8 h-8 object-cover rounded-full">
+                                <div>
+                                    <p class="text-xs font-bold text-white">CryptoSamurai</p>
+                                    <p class="text-[10px] text-gray-400">12.8k followers</p>
+                                </div>
+                            </div>
+                            <button id="followBtn-2" onclick="toggleFollow(2)" class="border border-purple-500 hover:bg-purple-500 text-purple-400 hover:text-white px-3 py-1 rounded-lg text-xs font-bold transition">Follow</button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <div id="dashboardModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black bg-opacity-80 backdrop-blur-md p-4">
+            <div class="glass-panel w-full max-w-4xl p-6 lg:p-8 rounded-2xl border-blue-500/40 glow-blue max-h-[90vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="cyber-font text-3xl font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">CREATOR STUDIO & METRICS</h2>
+                        <p class="text-xs text-gray-400">Realtime revenue distribution protocol</p>
+                    </div>
+                    <button onclick="toggleDashboard()" class="text-gray-400 hover:text-white bg-white/5 p-2 rounded-xl"><i data-lucide="x"></i></button>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-blue-950/40 border border-blue-500/20 p-4 rounded-xl">
+                        <p class="text-xs text-gray-400 uppercase">Total Net Earnings</p>
+                        <p class="text-2xl font-bold text-blue-400 font-mono mt-1">$4,859.50</p>
+                    </div>
+                    <div class="bg-purple-950/40 border border-purple-500/20 p-4 rounded-xl">
+                        <p class="text-xs text-gray-400 uppercase">Paywall Unlocks</p>
+                        <p class="text-2xl font-bold text-purple-400 font-mono mt-1">388 <span class="text-xs font-normal text-gray-400">times</span></p>
+                    </div>
+                    <div class="bg-yellow-950/40 border border-yellow-500/20 p-4 rounded-xl">
+                        <p class="text-xs text-gray-400 uppercase">Platform Revenue Share</p>
+                        <p class="text-2xl font-bold text-yellow-400 font-mono mt-1">85% / 15%</p>
+                    </div>
+                    <div class="bg-green-950/40 border border-green-500/20 p-4 rounded-xl">
+                        <p class="text-xs text-gray-400 uppercase">Accumulated Likes</p>
+                        <p class="text-2xl font-bold text-green-400 font-mono mt-1">14,204</p>
+                    </div>
+                </div>
+
+                <div class="bg-black/40 border border-white/5 p-4 rounded-xl mb-4">
+                    <h3 class="text-sm font-bold mb-4 text-white">Earning Streams (Last 7 Days)</h3>
+                    <div class="h-64">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="moderationModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black bg-opacity-80 backdrop-blur-md p-4">
+            <div class="glass-panel w-full max-w-2xl p-6 rounded-2xl border-red-500/40 glow-purple">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="cyber-font text-2xl font-bold text-red-400 flex items-center space-x-2">
+                        <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                        <span>CENTRAL MODERATION HUB (ADMIN)</span>
+                    </h2>
+                    <button onclick="toggleModeration()" class="text-gray-400 hover:text-white bg-white/5 p-2 rounded-xl"><i data-lucide="x"></i></button>
+                </div>
+                <div class="space-y-3" id="reportsContainer">
+                    <div id="report-1" class="bg-black/50 p-4 rounded-xl border border-red-500/20 flex justify-between items-center">
+                        <div>
+                            <p class="text-xs text-red-400 font-semibold uppercase">Reason: Copyright Infringement</p>
+                            <p class="text-sm text-gray-200 mt-1">Target Post ID: #post-exclusive-993</p>
+                            <p class="text-xs text-gray-400">Reported by: User_Zero (3 times)</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="adminAction('hide', 1)" class="bg-yellow-600 hover:bg-yellow-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">Hide Post</button>
+                            <button onclick="adminAction('ban', 1)" class="bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">Ban User</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Platform Core State
+        let appState = {
+            isLoggedIn: false,
+            walletConnected: false,
+            likePoints: 100,
+            activeFeed: 'global',
+            followingIds: [],
+            unlockedPosts: [],
+            posts: [
+                {
+                    id: 1,
+                    creatorId: 1,
+                    creatorName: 'NeonQueen',
+                    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100',
+                    content: 'Exclusive access to my cyber-synth live coding session. Checking out the new layer-2 scalability layers! ⚡🪐',
+                    isPaywall: true,
+                    price: 20,
+                    unlocked: false,
+                    likes: 124,
+                    commentsCount: 18,
+                    previewVideo: 'https://assets.mixkit.co/videos/preview/mixkit-futuristic-subway-station-with-neon-lights-44144-large.mp4'
+                },
+                {
+                    id: 2,
+                    creatorId: 2,
+                    creatorName: 'CryptoSamurai',
+                    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100',
+                    content: 'Just launched the open-source smart contract architecture for decentralized video rendering on VibeY protocol. Check git repo.',
+                    isPaywall: false,
+                    likes: 89,
+                    commentsCount: 5,
+                    image: 'https://images.unsplash.com/photo-1614064641938-3bbee52942c7?w=600'
+                }
+            ]
+        };
+
+        // Initialize App UI Icons
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderFeed();
+            initChart();
+        });
+
+        // 1. Smooth Fast Authentication Engine
+        function handleLogin() {
+            const email = document.getElementById('authEmail').value;
+            const captcha = document.getElementById('captchaCheck').checked;
+
+            if(!email) return alert('Please input valid credentials.');
+            if(!captcha) return alert('Anti-Sybil Verification Mandatory: Prove you are human!');
+
+            // Anti-Lag Experience optimization
+            const authModal = document.getElementById('authModal');
+            const appContainer = document.getElementById('appContainer');
+            
+            authModal.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                authModal.style.display = 'none';
+                appContainer.classList.remove('opacity-30', 'blur-sm', 'pointer-events-none');
+                appState.isLoggedIn = true;
+                showNotification('Authorized Successfully', 'Welcome back to VibeY grid network.', 'success');
+            }, 400);
+        }
+
+        // 2. Feed Renderer Framework (Global vs Following)
+        function renderFeed() {
+            const container = document.getElementById('feedContainer');
+            container.innerHTML = '';
+
+            const filteredPosts = appState.posts.filter(post => {
+                if (appState.activeFeed === 'following') {
+                    return appState.followingIds.includes(post.creatorId);
+                }
+                return true;
+            });
+
+            if(filteredPosts.length === 0) {
+                container.innerHTML = `
+                    <div class="glass-panel rounded-2xl p-8 text-center text-gray-400 text-sm">
+                        <i data-lucide="radio" class="w-8 h-8 mx-auto mb-2 text-purple-400"></i>
+                        No signal detected. Try following creators on the right sidebar panel!
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            filteredPosts.forEach(post => {
+                const isUnlocked = post.unlocked || !post.isPaywall;
+                let postHTML = `
+                    <div id="post-card-${post.id}" class="glass-panel rounded-2xl p-5 border-purple-500/20 hover:border-purple-500/40 transition duration-300">
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="flex items-center space-x-3">
+                                <img src="${post.avatar}" class="w-10 h-10 object-cover rounded-full border border-purple-500/30">
+                               - <div>
+                                    <h4 class="font-bold text-white text-sm flex items-center gap-1">
+                                        ${post.creatorName}
+                                        <span class="text-[10px] text-blue-400 bg-blue-500/10 px-1.5 py-0.5 rounded border border-blue-500/20">VERIFIED</span>
+                                    </h4>
+                                    <p class="text-[11px] text-gray-400">Active Node</p>
+                                </div>
+                            </div>
+                            <button onclick="reportPost(${post.id})" class="text-gray-500 hover:text-red-400 transition" title="Report Post">
+                                <i data-lucide="flag" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-4 leading-relaxed">${post.content}</p>
+                `;
+
+                // Secure Paywall Architecture Execution
+                if (post.isPaywall) {
+                    if (isUnlocked) {
+                        postHTML += `
+                            <div class="relative rounded-xl overflow-hidden mb-4 border border-green-500/30 shadow-lg glow-blue">
+                                <video src="${post.previewVideo}" controls autoplay loop muted class="w-full h-64 object-cover"></video>
+                                <span class="absolute top-3 left-3 bg-green-600 text-white text-[10px] font-bold px-2 py-1 rounded shadow-md tracking-wider">UNLOCKED PREMIUM</span>
+                            </div>
+                        `;
+                    } else {
+                        postHTML += `
+                            <div class="relative rounded-xl overflow-hidden mb-4 border border-purple-500/30 bg-black h-64 flex flex-col justify-center items-center p-6 text-center">
+                                <video src="${post.previewVideo}" autoplay loop muted class="absolute inset-0 w-full h-full object-cover blur-xl opacity-40 pointer-events-none"></video>
+                                
+                                <div class="relative z-10 space-y-4">
+                                    <div class="bg-purple-600/20 p-3 rounded-full border border-purple-500 inline-block">
+                                        <i data-lucide="lock" class="w-6 h-6 text-purple-400"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="cyber-font text-xl font-bold tracking-wide text-white">ENCRYPTED PREMIUM STREAM</h4>
+                                        <p class="text-xs text-gray-400 max-w-sm mt-1">Unlock content using Like Points. Seamless microtransactions secured via cryptographic balance.</p>
+                                    </div>
+                                    <button onclick="unlockPaywall(${post.id}, ${post.price})" class="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-bold px-6 py-2 rounded-xl text-xs cyber-font tracking-wider transition transform hover:scale-105 shadow-md">
+                                        UNLOCK NOW FOR ${post.price} LP
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                } else if (post.image) {
+                    postHTML += `
+                        <div class="rounded-xl overflow-hidden mb-4 border border-white/5">
+                            <img src="${post.image}" class="w-full h-48 object-cover">
+                        </div>
+                    `;
+                }
+
+                // Interactive Bottom Layout Toolbar
+                postHTML += `
+                        <div class="flex items-center space-x-6 text-gray-400 text-xs border-t border-white/5 pt-3">
+                            <button onclick="actionLike(${post.id})" class="flex items-center space-x-1.5 hover:text-purple-400 transition">
+                                <i data-lucide="heart" class="w-4 h-4"></i><span id="like-count-${post.id}">${post.likes}</span>
+                            </button>
+                            <button class="flex items-center space-x-1.5 hover:text-blue-400 transition">
+                                <i data-lucide="message-square" class="w-4 h-4"></i><span>${post.commentsCount}</span>
+                            </button>
+                            <button class="flex items-center space-x-1.5 hover:text-yellow-400 transition ml-auto">
+                                <i data-lucide="share-2" class="w-4 h-4"></i><span>Share</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += postHTML;
+            });
+            lucide.createIcons();
+        }
+
+        // 3. Switch Tabs Action Engine
+        function switchFeed(tab) {
+            appState.activeFeed = tab;
+            const btnGlobal = document.getElementById('btnFeedGlobal');
+            const btnFollowing = document.getElementById('btnFeedFollowing');
+
+            if(tab === 'global') {
+                btnGlobal.className = "px-4 py-2 rounded-lg text-sm font-medium bg-purple-600 text-white transition-all";
+                btnFollowing.className = "px-4 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white transition-all";
+            } else {
+                btnFollowing.className = "px-4 py-2 rounded-lg text-sm font-medium bg-purple-600 text-white transition-all";
+                btnGlobal.className = "px-4 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white transition-all";
+            }
+            renderFeed();
+        }
+
+        // 4. Secure Paywall Unlock Pipeline Logic
+        function unlockPaywall(postId, price) {
+            if(!appState.walletConnected) {
+                alert("❌ Economic action restricted: Please connect your Web3 Hybrid Wallet at the top header first!");
+                return;
+            }
+            if(appState.likePoints < price) {
+                alert("❌ Insufficient Like Points balance! Earn points via referrals or content creation pipelines.");
+                return;
+            }
+
+            // Execute Transaction State Mutation
+            appState.likePoints -= price;
+            document.getElementById('likePointsDisplay').innerText = `${appState.likePoints} LP`;
+            
+            const post = appState.posts.find(p => p.id === postId);
+            if(post) post.unlocked = true;
+
+            // Trigger Realtime Alerts
+            showNotification('Stream Decrypted', `Unlocked content from node ${post.creatorName}`, 'success');
+            
+            // Push notification entry to simulation state matrix
+            const notifList = document.getElementById('notifList');
+            notifList.insertAdjacentHTML('afterbegin', `
+                <div class="flex items-start space-x-2 border-b border-white/5 pb-2">
+                    <div class="w-2 h-2 rounded-full bg-green-400 mt-1.5 shrink-0"></div>
+                    <p class="text-xs">Transaction success: Transferred <span class="text-yellow-400">${price} LP</span> to ${post.creatorName}</p>
+                </div>
+            `);
+            document.getElementById('notifBadge').innerText = parseInt(document.getElementById('notifBadge').innerText || 0) + 1;
+
+            renderFeed();
+        }
+
+        // 5. Follow / Unfollow System Framework
+        function toggleFollow(creatorId) {
+            const idx = appState.followingIds.indexOf(creatorId);
+            const btn = document.getElementById(`followBtn-${creatorId}`);
+            
+            if(idx > -1) {
+                appState.followingIds.splice(idx, 1);
+                btn.innerText = "Follow";
+                btn.className = "border border-purple-500 hover:bg-purple-500 text-purple-400 hover:text-white px-3 py-1 rounded-lg text-xs font-bold transition";
+            } else {
+                appState.followingIds.push(creatorId);
+                btn.innerText = "Following";
+                btn.className = "bg-purple-600 text-white px-3 py-1 rounded-lg text-xs font-bold transition border border-purple-600";
+                showNotification('Network Updated', 'Added creator to your decentralized feed stream.', 'info');
+            }
+
+            if(appState.activeFeed === 'following') renderFeed();
+        }
+
+        // 6. Web3 Hybrid Wallet Conductor Model (+10 Like Points Bonus)
+        function connectWallet() {
+            if(appState.walletConnected) return;
+            
+            appState.walletConnected = true;
+            appState.likePoints += 10; // Connection reward injection
+            
+            document.getElementById('walletBalance').innerText = "0x71C...3A9f";
+            document.getElementById('walletWidget').className = "flex items-center space-x-2 bg-gradient-to-r from-green-950/80 to-emerald-950/80 border border-green-500/40 px-3 py-1.5 rounded-xl cursor-default transition";
+            document.getElementById('likePointsDisplay').innerText = `${appState.likePoints} LP`;
+            
+            showNotification('Wallet Connected', 'Sybil barrier cleared. +10 Like Points injected!', 'success');
+        }
+
+        // 7. Infinite Scroll Event Listener System
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting && appState.isLoggedIn) {
+                    document.getElementById('skeletonLoader').classList.remove('hidden');
+                    
+                    // Simulate Fast Server Roundtrip Latency
+                    setTimeout(() => {
+                        document.getElementById('skeletonLoader').classList.add('hidden');
+                        
+                        // Inject dynamic mock post nodes to simulate pagination
+                        const nextId = appState.posts.length + 1;
+                        appState.posts.push({
+                            id: nextId,
+                            creatorId: 3,
+                            creatorName: 'GhostOperator',
+                            avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100',
+                            content: `Sub-level transaction logs generated dynamically for block index #${100 + nextId}. System framework integrity verified.`,
+                            isPaywall: false,
+                            likes: 42,
+                            commentsCount: 2
+                        });
+                        renderFeed();
+                    }, 800);
+                }
+            });
+        }, { threshold: 1.0 });
+
+        observer.observe(document.getElementById('infiniteScrollTrigger'));
+
+        // 8. Administrative Moderation Actions Engine
+        function reportPost(postId) {
+            alert(`⚠️ Post #${postId} submitted to Central Moderation Hub for Review.`);
+            showNotification('Report Registered', 'Admin node notified.', 'warning');
+        }
+
+        function adminAction(action, reportId) {
+            document.getElementById(`report-${reportId}`).remove();
+            showNotification('Moderation Enforced', `Action [${action.toUpperCase()}] executed.`, 'warning');
+        }
+
+        // UI Utility Triggers (Toggles & Modals)
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notifDropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        function clearNotif(e) {
+            e.stopPropagation();
+            document.getElementById('notifList').innerHTML = '<p class="text-xs text-gray-500 text-center py-4">No unread signals.</p>';
+            document.getElementById('notifBadge').style.display = 'none';
+        }
+
+        function toggleDashboard() {
+            const modal = document.getElementById('dashboardModal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        function toggleModeration() {
+            const modal = document.getElementById('moderationModal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        function copyReferral() {
+            alert("Referral link copied to clipboard! Share to earn 15 LP rewards.");
+        }
+
+        // Custom Notification Engine Overlay Injector
+        function showNotification(title, message, type) {
+            let color = 'border-purple-500 text-purple-400';
+            if(type==='success') color = 'border-green-500 text-green-400';
+            if(type==='warning') color = 'border-red-500 text-red-400';
+
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-5 right-5 glass-panel border ${color} p-4 rounded-xl shadow-2xl z-50 max-w-sm transition-all duration-300 transform translate-y-10 opacity-0`;
+            toast.innerHTML = `
+                <h5 class="font-bold text-xs uppercase tracking-wider">${title}</h5>
+                <p class="text-xs text-gray-300 mt-1">${message}</p>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => { toast.classList.remove('translate-y-10', 'opacity-0'); }, 10);
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => { toast.remove(); }, 300);
+            }, 3500);
+        }
+
+        function actionLike(id) {
+            const target = document.getElementById(`like-count-${id}`);
+            if(target) target.innerText = parseInt(target.innerText) + 1;
+        }
+
+        // Analytical Engine Chart Generation
+        function initChart() {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Gross Volume (USD)',
+                        data: [240, 380, 290, 520, 610, 480, 850],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#9ca3af' } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9ca3af' } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
